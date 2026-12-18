@@ -15,6 +15,12 @@ The app uses React Router with hash-based URLs, which work with the Tauri deskto
 - `pnpm test` runs Vitest in watch mode.
 - `pnpm test:run` runs the test suite once.
 
+## Styling
+
+Tailwind CSS v4 and shadcn/ui are configured with the `@/` import alias. Add UI components with `pnpm exec shadcn add <component>`. The Tailwind preflight reset is intentionally not enabled so the starter screens keep their existing appearance.
+
+Styling dependencies are pinned to exact versions in `package.json`.
+
 ## Recommended IDE Setup
 
 - [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
