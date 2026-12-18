@@ -12,9 +12,15 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLoginForm } from "@/hooks/useLoginForm";
 
 function LoginPage() {
   const { t } = useTranslation();
+  const { form, onSubmit } = useLoginForm();
+  const {
+    register,
+    formState: { errors },
+  } = form;
 
   return (
     <main className="tw:flex tw:h-[100dvh] tw:w-full tw:min-w-0 tw:box-border tw:items-center tw:justify-center tw:px-4 tw:py-4">
@@ -30,15 +36,21 @@ function LoginPage() {
         </CardHeader>
 
         <CardContent>
-          <form className="tw:flex tw:flex-col tw:gap-4">
+          <form className="tw:flex tw:flex-col tw:gap-4" onSubmit={onSubmit}>
             <div className="tw:grid tw:gap-2">
               <Label htmlFor="username">{t("login.username")}</Label>
               <Input
                 id="username"
-                name="username"
                 placeholder={t("login.usernamePlaceholder")}
                 autoComplete="username"
+                aria-invalid={Boolean(errors.username)}
+                {...register("username")}
               />
+              {errors.username && (
+                <p className="tw:text-sm tw:text-destructive" role="alert">
+                  {errors.username.message}
+                </p>
+              )}
             </div>
 
             <div className="tw:grid tw:gap-2">
@@ -48,11 +60,17 @@ function LoginPage() {
               </div>
               <Input
                 id="password"
-                name="password"
                 type="password"
                 placeholder={t("login.passwordPlaceholder")}
                 autoComplete="current-password"
+                aria-invalid={Boolean(errors.password)}
+                {...register("password")}
               />
+              {errors.password && (
+                <p className="tw:text-sm tw:text-destructive" role="alert">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
             <Button type="submit" className="tw:mt-1 tw:w-full tw:h-9">

@@ -7,6 +7,8 @@
     "password": "Contraseña",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "passwordPlaceholder": "Ingresa tu contraseña",
+    "usernameRequired": "El nombre de usuario es obligatorio",
+    "passwordRequired": "La contraseña es obligatoria",
     "submit": "Iniciar sesión",
     "newToCavecord": "¿Nuevo en Cavecord?",
     "createAccount": "Crear una cuenta"
