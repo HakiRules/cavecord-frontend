@@ -1,1 +1,14 @@
-{}
+{
+  "login": {
+    "title": "Login",
+    "description": "Welcome back! Sign in to continue to Cavecord",
+    "username": "Username",
+    "usernamePlaceholder": "Enter your username",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Sign in",
+    "newToCavecord": "New to Cavecord?",
+    "createAccount": "Create an account"
+  }
+}

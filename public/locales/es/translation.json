@@ -1,1 +1,14 @@
-{}
+{
+  "login": {
+    "title": "Iniciar sesión",
+    "description": "¡Qué bueno verte de nuevo! Inicia sesión para continuar en Cavecord",
+    "username": "Nombre de usuario",
+    "usernamePlaceholder": "Ingresa tu nombre de usuario",
+    "password": "Contraseña",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "passwordPlaceholder": "Ingresa tu contraseña",
+    "submit": "Iniciar sesión",
+    "newToCavecord": "¿Nuevo en Cavecord?",
+    "createAccount": "Crear una cuenta"
+  }
+}
