@@ -1,0 +1,1539 @@
+openapi: 3.1.0
+info:
+  title: Cavecord Backend API
+  description: HTTP API for the Cavecord Discord-like application. Login sets the __Host-session cookie used by protected endpoints.
+  license:
+    name: MIT
+    identifier: MIT
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Login succeeded; sets the __Host-session cookie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Session or password verification failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /auth/logout:
+    post:
+      tags:
+        - Authentication
+      operationId: logout
+      responses:
+        "200":
+          description: Session revoked and session cookie cleared
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Session revocation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /auth/me:
+    get:
+      tags:
+        - Authentication
+      operationId: get_me
+      responses:
+        "200":
+          description: Current authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: User no longer exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "200":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "409":
+          description: Username or email is already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Database or password hashing failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /channels:
+    get:
+      tags:
+        - Channels
+      operationId: list_channels
+      responses:
+        "200":
+          description: Channels accessible to the current user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChannelDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /channels/direct-messages:
+    post:
+      tags:
+        - Channels
+      operationId: create_direct_message
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDirectMessageRequest"
+        required: true
+      responses:
+        "200":
+          description: DM or group DM created; current user is added automatically
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelDTO"
+        "400":
+          description: Participant list is empty, duplicated, or includes current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: A participant user was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /channels/{channel_id}:
+    get:
+      tags:
+        - Channels
+      operationId: get_channel
+      parameters:
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Channel details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller cannot access this channel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /channels/{channel_id}/messages:
+    get:
+      tags:
+        - Messages
+      operationId: list_channel_messages
+      parameters:
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Messages in the channel, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChannelMessageDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller cannot access this channel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    post:
+      tags:
+        - Messages
+      operationId: create_channel_message
+      parameters:
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChannelMessageRequest"
+        required: true
+      responses:
+        "200":
+          description: Message created by the authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelMessageDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller cannot access this channel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /channels/{channel_id}/messages/{message_id}:
+    get:
+      tags:
+        - Messages
+      operationId: get_channel_message
+      parameters:
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: message_id
+          in: path
+          description: Message ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Message details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelMessageDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller cannot access this channel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel or message not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    delete:
+      tags:
+        - Messages
+      operationId: delete_channel_message
+      parameters:
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: message_id
+          in: path
+          description: Message ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Message deleted by its author or the server owner
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller cannot delete this message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel or message not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    patch:
+      tags:
+        - Messages
+      operationId: update_channel_message
+      parameters:
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: message_id
+          in: path
+          description: Message ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChannelMessageRequest"
+        required: true
+      responses:
+        "200":
+          description: Message updated by its author
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelMessageDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the message author can edit it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel or message not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /channels/{channel_id}/participants:
+    get:
+      tags:
+        - Channels
+      operationId: list_channel_participants
+      parameters:
+        - name: channel_id
+          in: path
+          description: DM channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: DM participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChannelParticipantDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a participant or this is not a DM
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    post:
+      tags:
+        - Channels
+      operationId: add_channel_participant
+      parameters:
+        - name: channel_id
+          in: path
+          description: Group DM channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddChannelParticipantRequest"
+        required: true
+      responses:
+        "200":
+          description: Participant added; a direct DM is promoted to a group DM
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelParticipantDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a DM participant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel or user not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: User is already a participant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /channels/{channel_id}/participants/me:
+    delete:
+      tags:
+        - Channels
+      operationId: leave_channel
+      parameters:
+        - name: channel_id
+          in: path
+          description: DM channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Current user left the DM
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a DM participant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers:
+    get:
+      tags:
+        - Servers
+      operationId: list_servers
+      responses:
+        "200":
+          description: Servers the current user belongs to
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServerDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    post:
+      tags:
+        - Servers
+      operationId: create_server
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServerRequest"
+        required: true
+      responses:
+        "200":
+          description: Server created; creator becomes owner and member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Database error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers/{server_id}:
+    get:
+      tags:
+        - Servers
+      operationId: get_server
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Server details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a server member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    delete:
+      tags:
+        - Servers
+      operationId: delete_server
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Server and its channels, messages, and memberships deleted
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the owner can delete the server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    patch:
+      tags:
+        - Servers
+      operationId: update_server
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServerRequest"
+        required: true
+      responses:
+        "200":
+          description: Server updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerDTO"
+        "400":
+          description: No fields supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the owner can update the server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers/{server_id}/channels:
+    get:
+      tags:
+        - Channels
+      operationId: list_server_channels
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Channels in the server
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChannelDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a server member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    post:
+      tags:
+        - Channels
+      operationId: create_server_channel
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServerChannelRequest"
+        required: true
+      responses:
+        "200":
+          description: Text or voice channel created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelDTO"
+        "400":
+          description: Server channels must have type text or voice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the owner can create channels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers/{server_id}/channels/{channel_id}:
+    get:
+      tags:
+        - Channels
+      operationId: get_server_channel
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Channel details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a server member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server or channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    delete:
+      tags:
+        - Channels
+      operationId: delete_server_channel
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Channel and its messages deleted
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the owner can delete channels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server or channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    patch:
+      tags:
+        - Channels
+      operationId: update_server_channel
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServerChannelRequest"
+        required: true
+      responses:
+        "200":
+          description: Channel updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelDTO"
+        "400":
+          description: No fields supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the owner can update channels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server or channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers/{server_id}/channels/{channel_id}/messages:
+    post:
+      tags:
+        - Messages
+      operationId: create_server_message
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: channel_id
+          in: path
+          description: Channel ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMessageRequest"
+        required: true
+      responses:
+        "200":
+          description: Message created by the authenticated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a server member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server or channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers/{server_id}/members:
+    get:
+      tags:
+        - Servers
+      operationId: list_server_members
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Server members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServerMemberDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller is not a server member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+    post:
+      tags:
+        - Servers
+      operationId: add_server_member
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddServerMemberRequest"
+        required: true
+      responses:
+        "200":
+          description: User added as a server member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServerMemberDTO"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only the owner can add members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server or user not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: User is already a member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /servers/{server_id}/members/{target_user_id}:
+    delete:
+      tags:
+        - Servers
+      operationId: remove_server_member
+      parameters:
+        - name: server_id
+          in: path
+          description: Server ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: target_user_id
+          in: path
+          description: Member to remove; members may use their own user ID to leave
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Member removed or left the server
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Caller cannot remove this member; server owners cannot leave
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Server or membership not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+      security:
+        - session_cookie: []
+  /users:
+    get:
+      tags:
+        - Users
+      operationId: list_users
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserDTO"
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      operationId: get_user
+      parameters:
+        - name: id
+          in: path
+          description: User ID
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    AddChannelParticipantRequest:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+    AddServerMemberRequest:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+    ApiError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+    ChannelDTO:
+      type: object
+      required:
+        - id
+        - channel_type
+        - position
+        - created_at
+      properties:
+        channel_type:
+          $ref: "#/components/schemas/ChannelType"
+        created_at:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        name:
+          type:
+            - string
+            - "null"
+        position:
+          type: integer
+          format: int32
+        server_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+    ChannelMessageDTO:
+      type: object
+      required:
+        - id
+        - author_id
+        - content
+        - channel_id
+        - created_at
+        - edited_at
+      properties:
+        author_id:
+          type: string
+          format: uuid
+        channel_id:
+          type: string
+          format: uuid
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        edited_at:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+    ChannelParticipantDTO:
+      type: object
+      required:
+        - id
+        - channel_id
+        - user_id
+      properties:
+        channel_id:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+    ChannelType:
+      type: string
+      enum:
+        - text
+        - voice
+        - direct_message
+        - group_direct_message
+    CreateChannelMessageRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+      additionalProperties: false
+    CreateDirectMessageRequest:
+      type: object
+      required:
+        - user_ids
+      properties:
+        user_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      additionalProperties: false
+    CreateMessageRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+      additionalProperties: false
+    CreateServerChannelRequest:
+      type: object
+      required:
+        - name
+        - channel_type
+        - position
+      properties:
+        channel_type:
+          $ref: "#/components/schemas/ChannelType"
+        name:
+          type: string
+        position:
+          type: integer
+          format: int32
+      additionalProperties: false
+    CreateServerRequest:
+      type: object
+      required:
+        - name
+        - icon_url
+      properties:
+        icon_url:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        password:
+          type: string
+          format: password
+        username:
+          type: string
+      additionalProperties: false
+    MessageDTO:
+      type: object
+      required:
+        - id
+        - author_id
+        - content
+        - channel_id
+        - created_at
+        - edited_at
+      properties:
+        author_id:
+          type: string
+          format: uuid
+        channel_id:
+          type: string
+          format: uuid
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        edited_at:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+    RegisterRequest:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          format: password
+        username:
+          type: string
+      additionalProperties: false
+    ServerDTO:
+      type: object
+      required:
+        - id
+        - name
+        - owner_id
+        - icon_url
+        - created_at
+      properties:
+        created_at:
+          type: string
+          format: date-time
+        icon_url:
+          type: string
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        owner_id:
+          type: string
+          format: uuid
+    ServerMemberDTO:
+      type: object
+      required:
+        - id
+        - server_id
+        - user_id
+        - joined_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        joined_at:
+          type: string
+          format: date-time
+        server_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+    UpdateChannelMessageRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+      additionalProperties: false
+    UpdateServerChannelRequest:
+      type: object
+      properties:
+        name:
+          type:
+            - string
+            - "null"
+        position:
+          type:
+            - integer
+            - "null"
+          format: int32
+      additionalProperties: false
+    UpdateServerRequest:
+      type: object
+      properties:
+        icon_url:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+      additionalProperties: false
+    UserDTO:
+      type: object
+      required:
+        - id
+        - username
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+  securitySchemes:
+    session_cookie:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+      description: Session cookie returned by POST /auth/login
+tags:
+  - name: Authentication
+    description: Registration, login, and current session
+  - name: Users
+    description: Public user lookup
+  - name: Servers
+    description: Server and membership management
+  - name: Channels
+    description: Server channels and direct-message channels
+  - name: Messages
+    description: Messages in server channels and DMs
