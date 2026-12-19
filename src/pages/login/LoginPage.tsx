@@ -12,11 +12,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useLoginForm } from "@/hooks/useLoginForm";
+import { useLoginForm } from "@/pages/login/hooks/useLoginForm";
 
 function LoginPage() {
   const { t } = useTranslation();
-  const { form, onSubmit } = useLoginForm();
+  const { form, onSubmit, isPending } = useLoginForm();
   const {
     register,
     formState: { errors },
@@ -73,8 +73,12 @@ function LoginPage() {
               )}
             </div>
 
-            <Button type="submit" className="tw:mt-1 tw:w-full tw:h-9">
-              {t("login.submit")}
+            <Button
+              type="submit"
+              className="tw:mt-1 tw:w-full tw:h-9"
+              disabled={isPending}
+            >
+              {isPending ? t("login.submitting") : t("login.submit")}
             </Button>
           </form>
         </CardContent>

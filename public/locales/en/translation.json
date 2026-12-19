@@ -1,4 +1,9 @@
 {
+  "auth": {
+    "checkingSession": "Checking your session...",
+    "sessionCheckFailed": "Unable to verify your session. Check your connection and retry.",
+    "retry": "Retry"
+  },
   "login": {
     "title": "Login",
     "description": "Welcome back! Sign in to continue to Cavecord",
@@ -11,6 +16,9 @@
     "passwordRequired": "Password is required",
     "submit": "Sign in",
     "newToCavecord": "New to Cavecord?",
-    "createAccount": "Create an account"
+    "createAccount": "Create an account",
+    "submitting": "Signing in...",
+    "loginFailed": "Login failed",
+    "loginFailedDescription": "Check your username and password, then try again."
   }
 }

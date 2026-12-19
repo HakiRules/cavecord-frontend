@@ -1,4 +1,9 @@
 {
+  "auth": {
+    "checkingSession": "Verificando tu sesión...",
+    "sessionCheckFailed": "No se pudo verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar"
+  },
   "login": {
     "title": "Iniciar sesión",
     "description": "¡Qué bueno verte de nuevo! Inicia sesión para continuar en Cavecord",
@@ -11,6 +16,9 @@
     "passwordRequired": "La contraseña es obligatoria",
     "submit": "Iniciar sesión",
     "newToCavecord": "¿Nuevo en Cavecord?",
-    "createAccount": "Crear una cuenta"
+    "createAccount": "Crear una cuenta",
+    "submitting": "Iniciando sesión...",
+    "loginFailed": "Error al iniciar sesión",
+    "loginFailedDescription": "Verifica tu nombre de usuario y contraseña e inténtalo de nuevo."
   }
 }
