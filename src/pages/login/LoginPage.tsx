@@ -23,7 +23,7 @@ function LoginPage() {
   } = form;
 
   return (
-    <main className="tw:flex tw:h-[100dvh] tw:w-full tw:min-w-0 tw:box-border tw:items-center tw:justify-center tw:px-4 tw:py-4">
+    <main className="tw:flex tw:h-[100dvh] tw:w-full tw:min-w-0 tw:box-border tw:items-center tw:justify-center tw:bg-background tw:px-4 tw:py-4">
       <Card className="tw:w-full tw:min-w-0 tw:max-w-sm tw:border-border/70 tw:shadow-lg tw:shadow-black/5">
         <CardHeader className="tw:text-center">
           <div className="tw:mx-auto tw:mb-2 tw:flex tw:size-11 tw:items-center tw:justify-center tw:rounded-xl tw:bg-primary tw:text-primary-foreground">
