@@ -6,7 +6,7 @@ import { ResponseError } from "@/client/runtime";
 import { Button } from "@/components/ui/button";
 import LoginPage from "./pages/login/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import RegisterPage from "./pages/RegisterPage";
+import RegisterPage from "./pages/register/RegisterPage";
 import HomePage from "./pages/home/HomePage";
 
 function RequireAuth() {

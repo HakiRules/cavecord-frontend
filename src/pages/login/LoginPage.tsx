@@ -10,20 +10,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldGroup } from "@/components/ui/field";
+import { ControlledTextField } from "@/components/forms/ControlledTextField";
 import { useLoginForm } from "@/pages/login/hooks/useLoginForm";
 
 function LoginPage() {
   const { t } = useTranslation();
   const { form, onSubmit, isPending } = useLoginForm();
-  const {
-    register,
-    formState: { errors },
-  } = form;
 
   return (
-    <main className="tw:flex tw:h-[100dvh] tw:w-full tw:min-w-0 tw:box-border tw:items-center tw:justify-center tw:bg-background tw:px-4 tw:py-4">
+    <main className="tw:flex tw:h-dvh tw:w-full tw:min-w-0 tw:box-border tw:items-center tw:justify-center tw:bg-background tw:px-4 tw:py-4">
       <Card className="tw:w-full tw:min-w-0 tw:max-w-sm tw:border-border/70 tw:shadow-lg tw:shadow-black/5">
         <CardHeader className="tw:text-center">
           <div className="tw:mx-auto tw:mb-2 tw:flex tw:size-11 tw:items-center tw:justify-center tw:rounded-xl tw:bg-primary tw:text-primary-foreground">
@@ -37,41 +33,26 @@ function LoginPage() {
 
         <CardContent>
           <form className="tw:flex tw:flex-col tw:gap-4" onSubmit={onSubmit}>
-            <div className="tw:grid tw:gap-2">
-              <Label htmlFor="username">{t("login.username")}</Label>
-              <Input
-                id="username"
+            <FieldGroup className="tw:gap-4">
+              <ControlledTextField
+                control={form.control}
+                name="username"
+                label={t("login.username")}
                 placeholder={t("login.usernamePlaceholder")}
                 autoComplete="username"
-                aria-invalid={Boolean(errors.username)}
-                {...register("username")}
               />
-              {errors.username && (
-                <p className="tw:text-sm tw:text-destructive" role="alert">
-                  {errors.username.message}
-                </p>
-              )}
-            </div>
 
-            <div className="tw:grid tw:gap-2">
-              <div className="tw:flex tw:items-center tw:justify-between">
-                <Label htmlFor="password">{t("login.password")}</Label>
-                <Button type="button">{t("login.forgotPassword")}</Button>
-              </div>
-              <Input
-                id="password"
+              <ControlledTextField
+                control={form.control}
+                name="password"
+                label={t("login.password")}
+                labelAction={
+                  <Button type="button">{t("login.forgotPassword")}</Button>
+                }
                 type="password"
                 placeholder={t("login.passwordPlaceholder")}
-                autoComplete="current-password"
-                aria-invalid={Boolean(errors.password)}
-                {...register("password")}
               />
-              {errors.password && (
-                <p className="tw:text-sm tw:text-destructive" role="alert">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
+            </FieldGroup>
 
             <Button
               type="submit"

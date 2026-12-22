@@ -33,6 +33,7 @@ export function useLoginForm() {
     mutationFn: (values: z.infer<typeof schema>) =>
       authenticationApi.login({ loginRequest: values }),
     onSuccess: (user) => {
+      toast.success(t("login.loginSuccess"));
       queryClient.setQueryData(authMeQueryKey, user);
       navigate("/home");
     },

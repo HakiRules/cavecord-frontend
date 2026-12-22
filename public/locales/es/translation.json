@@ -1,4 +1,8 @@
 {
+  "common": {
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
+  },
   "auth": {
     "checkingSession": "Verificando tu sesión...",
     "sessionCheckFailed": "No se pudo verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo.",
@@ -19,6 +23,25 @@
     "createAccount": "Crear una cuenta",
     "submitting": "Iniciando sesión...",
     "loginFailed": "Error al iniciar sesión",
-    "loginFailedDescription": "Verifica tu nombre de usuario y contraseña e inténtalo de nuevo."
+    "loginFailedDescription": "Verifica tu nombre de usuario y contraseña e inténtalo de nuevo.",
+    "loginSuccess": "Sesion iniciada"
+  },
+  "register": {
+    "title": "Crear cuenta",
+    "description": "Crea una cuenta para empezar a usar Cavecord",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "Ingresa tu correo electrónico",
+    "username": "Nombre de usuario",
+    "usernamePlaceholder": "Ingresa tu nombre de usuario",
+    "password": "Contraseña",
+    "passwordPlaceholder": "Ingresa tu contraseña",
+    "emailRequired": "El correo electrónico es obligatorio",
+    "usernameRequired": "El nombre de usuario es obligatorio",
+    "passwordRequired": "La contraseña es obligatoria",
+    "submit": "Crear cuenta",
+    "submitting": "Creando cuenta...",
+    "registerFailed": "Error al registrarse",
+    "registerFailedDescription": "Comprueba tus datos e inténtalo de nuevo.",
+    "registerSuccess": ""
   }
 }

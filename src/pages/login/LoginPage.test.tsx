@@ -18,6 +18,7 @@ vi.mock("@/client/api", () => ({
 vi.mock("sonner", () => ({
   toast: {
     error: vi.fn(),
+    success: vi.fn(),
   },
 }));
 
@@ -108,5 +109,33 @@ describe("login form", () => {
 
     expect(screen.getAllByRole("alert")).toHaveLength(2);
     expect(authenticationApi.login).not.toHaveBeenCalled();
+  });
+
+  it("keeps the password toggle available after the field loses focus", async () => {
+    const user = userEvent.setup();
+    renderLoginPage();
+
+    const passwordInput = screen.getByLabelText("Password");
+    await user.type(passwordInput, "password123");
+
+    const showPasswordButton = screen.getByRole("button", {
+      name: "Show password",
+    });
+    await user.click(showPasswordButton);
+
+    expect(passwordInput).toHaveAttribute("type", "text");
+    const hidePasswordButton = screen.getByRole("button", {
+      name: "Hide password",
+    });
+    expect(hidePasswordButton).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByLabelText("Username"));
+
+    expect(hidePasswordButton).toBeVisible();
+    await user.click(hidePasswordButton);
+    expect(passwordInput).toHaveAttribute("type", "password");
+    expect(
+      screen.getByRole("button", { name: "Show password" }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 });
