@@ -27,6 +27,7 @@
     "loginSuccess": "Sesion iniciada"
   },
   "register": {
+    "back": "Volver",
     "title": "Crear cuenta",
     "description": "Crea una cuenta para empezar a usar Cavecord",
     "email": "Correo electrónico",

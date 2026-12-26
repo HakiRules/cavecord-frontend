@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,9 +20,6 @@ function RegisterPage() {
     <main className="tw:flex tw:h-dvh tw:w-full tw:min-w-0 tw:box-border tw:items-center tw:justify-center tw:bg-background tw:px-4 tw:py-4">
       <Card className="tw:w-full tw:min-w-0 tw:max-w-sm tw:border-border/70 tw:shadow-lg tw:shadow-black/5">
         <CardHeader className="tw:text-center">
-          <Button variant="outline" size="icon" onClick={handleBack}>
-            <ArrowLeft className="tw:size-5" aria-hidden="true" />
-          </Button>
           <div className="tw:mx-auto tw:mb-2 tw:flex tw:size-11 tw:items-center tw:justify-center tw:rounded-xl tw:bg-primary tw:text-primary-foreground">
             <MessageCircle className="tw:size-5" aria-hidden="true" />
           </div>
@@ -66,6 +63,9 @@ function RegisterPage() {
               disabled={isPending}
             >
               {isPending ? t("register.submitting") : t("register.submit")}
+            </Button>
+            <Button variant="outline" onClick={handleBack}>
+              {t("register.back")}
             </Button>
           </form>
         </CardContent>
